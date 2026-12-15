@@ -134,12 +134,18 @@
       "acc.login": "Войти в аккаунт", "acc.logout": "Выйти",
       "acc.reg": "Регистрация",
 
+      "dash.license": "Лицензия",
       "dash.hwid": "HWID",
       "dash.copy": "Копировать",
       "dash.reset": "Сбросить",
       "dash.hwidHint": "Привязан к этому устройству",
       "dash.support": "Поддержка",
       "dash.supportSub": "Discord · 24/7",
+      "dash.supportNone": "Нет активной подписки",
+      "dash.supportCopied": "Ник для поддержки скопирован",
+      "dash.loader": "Загрузчик",
+      "dash.loaderSub": "v3.8.1 · Windows",
+      "dash.hwidReset": "HWID обновлён",
 
       "set.language": "Язык", "set.currency": "Валюта",
       "set.notify": "Уведомления о патчах", "set.hideStatus": "Скрывать почту",
@@ -294,12 +300,18 @@
       "acc.login": "Sign in", "acc.logout": "Log out",
       "acc.reg": "Registration",
 
+      "dash.license": "License",
       "dash.hwid": "HWID",
       "dash.copy": "Copy",
       "dash.reset": "Reset",
       "dash.hwidHint": "Bound to this device",
       "dash.support": "Support",
       "dash.supportSub": "Discord · 24/7",
+      "dash.supportNone": "No active subscription",
+      "dash.supportCopied": "Support nickname copied",
+      "dash.loader": "Loader",
+      "dash.loaderSub": "v3.8.1 · Windows",
+      "dash.hwidReset": "HWID updated",
 
       "set.language": "Language", "set.currency": "Currency",
       "set.notify": "Patch notifications", "set.hideStatus": "Hide email",
@@ -649,13 +661,18 @@
     renderAuth();
   }
 
+  function makeHwid() {
+    return `DASH-${Math.random().toString(36).slice(2, 11).toUpperCase()}`;
+  }
+
   function renderAuth() {
     const acc = state.account;
-    // Миграция старых аккаунтов: добавляем hwid если его нет
-    if (acc && !acc.hwid) {
-      acc.hwid = `DASH-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    // Миграция старых аккаунтов: добавляем hwid/createdAt, если их нет
+    if (acc && (!acc.hwid || !acc.createdAt)) {
+      if (!acc.hwid) acc.hwid = makeHwid();
+      if (!acc.createdAt) acc.createdAt = Date.now();
+      try { save(LS.acc, JSON.stringify(acc)); } catch { /* ignore */ }
     }
-    if (!acc) acc = { hwid: "--", createdAt: Date.now(), product: "full", sub: null, settings: {} };
     const settings = { patchAlerts: true, hideMail: false, ...(acc && acc.settings || {}) };
     const regBtn = $("#registerBtn");
     const loginBtn = $("#loginBtn");
@@ -670,30 +687,44 @@
     $("#accStatus").classList.toggle("on", !!acc);
     // Support status: based on subscription product - PRO has 24/7, Lite has no support
     const sub = acc ? getSub() : null;
-    const supportActive = sub && sub.active && sub.product !== "lite";
-    $("#accSupport").textContent = supportActive ? t("dash.supportSub") : t("lite.3");
-    $("#accSupport").classList.toggle("on", supportActive);
+    const supportActive = !!(acc && sub && sub.active && sub.product !== "lite");
+    const supportEl = $("#accSupport");
+    if (supportEl) {
+      const supportText = !acc ? "—"
+        : supportActive ? t("dash.supportSub")
+        : (sub && sub.active) ? t("lite.3")
+        : t("dash.supportNone");
+      supportEl.textContent = supportText;
+      supportEl.classList.toggle("on", supportActive);
+    }
     $("#accSub").textContent = sub && sub.active ? (sub.product === "lite" ? "LITE" : "PRO") : "—";
     $("#accSub").classList.toggle("on", !!(sub && sub.active));
-    // HWID
-    $("#accHwid").textContent = acc && acc.hwid ? acc.hwid : "--";
-    // Registration date
-    const createdAt = acc && acc.createdAt ? acc.createdAt : null;
-    const regEl = $("#accReg");
-    if (regEl) {
-      regEl.textContent = createdAt ? fmtDate(createdAt) : t("sub.keyHint");
+    const accessEl = $("#accAccess");
+    if (accessEl) {
+      accessEl.textContent = !acc ? "—"
+        : sub && sub.active ? (sub.product === "lite" ? "LITE" : "PRO")
+        : sub ? t("sub.expired") : "—";
+      accessEl.classList.toggle("is-on", !!(sub && sub.active));
     }
+    // HWID
+    const hwidEl = $("#accHwid");
+    if (hwidEl) hwidEl.textContent = acc && acc.hwid ? acc.hwid : "—";
+    // Registration date
+    const regEl = $("#accReg");
+    if (regEl) regEl.textContent = acc && acc.createdAt ? fmtDate(acc.createdAt) : "—";
     const avatar = $("#accAvatar");
-    const oldImg = avatar.querySelector("img");
-    if (oldImg) oldImg.remove();
-    if (acc && acc.avatar) {
-      const img = document.createElement("img");
-      img.src = acc.avatar;
-      img.alt = acc.name;
-      avatar.prepend(img);
-      $("#accInitial").style.display = "none";
-    } else {
-      $("#accInitial").style.display = "";
+    if (avatar) {
+      const oldImg = avatar.querySelector("img");
+      if (oldImg) oldImg.remove();
+      if (acc && acc.avatar) {
+        const img = document.createElement("img");
+        img.src = acc.avatar;
+        img.alt = acc.name;
+        avatar.prepend(img);
+        $("#accInitial").style.display = "none";
+      } else {
+        $("#accInitial").style.display = "";
+      }
     }
     $("#accLogin").style.display = acc ? "none" : "";
     $("#accLogout").style.display = acc ? "" : "none";
@@ -852,7 +883,8 @@
       settings: existing ? existing.settings : { patchAlerts: true, hideMail: false },
       sub: existing ? existing.sub : null,
       subHistory: existing ? existing.subHistory : [],
-      createdAt: existing ? existing.createdAt : Date.now()
+      createdAt: existing ? existing.createdAt : Date.now(),
+      hwid: existing && existing.hwid ? existing.hwid : makeHwid()
     });
     closeModal("registerModal");
     $("#registerForm").reset();
@@ -1399,37 +1431,35 @@
       if (copyBtn) {
         e.preventDefault();
         const pay = copyBtn.hasAttribute("data-pay");
-        copyText(copyBtn.dataset.copy, pay ? t("toast.copiedPay") : t("toast.copied", { v: copyBtn.dataset.copy }));
+        const toastKey = copyBtn.dataset.copyToast;
+        const msg = toastKey && t(toastKey)
+          ? t(toastKey)
+          : (pay ? t("toast.copiedPay") : t("toast.copied", { v: copyBtn.dataset.copy }));
+        copyText(copyBtn.dataset.copy, msg);
         return;
-      }
-
-      const hwidCopy = $("#hwidCopy");
-      if (hwidCopy) {
-        hwidCopy.addEventListener("click", () => {
-          const hwidInput = $("#accHwid");
-          if (!hwidInput) return;
-          navigator.clipboard.writeText(hwidInput.textContent).then(() => {
-            showToast(t("toast.copied", { v: t("dash.hwid") }));
-          }).catch(() => {
-            showToast(t("toast.copied", { v: t("dash.hwid") }));
-          });
-        });
-      }
-
-      const hwidReset = $("#hwidReset");
-      if (hwidReset) {
-        hwidReset.addEventListener("click", () => {
-          if (!state.account) return;
-          state.account.hwid = `DASH-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
-          saveAccount(state.account);
-          $("#accHwid").textContent = state.account.hwid;
-          showToast(t("toast.welcome", { n: state.account.name }));
-        });
       }
 
       const modal = e.target.closest(".modal");
       if (modal && e.target === modal) closeModal(modal.id);
     });
+
+    // HWID (bind once)
+    const hwidCopy = $("#hwidCopy");
+    if (hwidCopy) {
+      hwidCopy.addEventListener("click", () => {
+        const hwidEl = $("#accHwid");
+        if (!hwidEl) return;
+        copyText(hwidEl.textContent, t("toast.copied", { v: t("dash.hwid") }));
+      });
+    }
+    const hwidReset = $("#hwidReset");
+    if (hwidReset) {
+      hwidReset.addEventListener("click", () => {
+        if (!state.account) { showToast(t("toast.loginFirst")); return; }
+        saveAccount({ ...state.account, hwid: makeHwid() });
+        showToast(t("dash.hwidReset"));
+      });
+    }
 
     // modal backdrop / esc
     document.addEventListener("keydown", e => {
