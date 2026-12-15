@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dash.xyz — премиальный External для Rust</title>
+<meta name="description" content="Dash.xyz — приватный External для Rust: полный обход девблогов, HWID-спуфер, облачные конфиги и поддержка 24/7. Мгновенная выдача после оплаты.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dash.xyz — премиальный External для Rust">
+<meta property="og:description" content="Обход девблогов, HWID-спуфер, облачные конфиги и поддержка 24/7. Доступ за пару минут.">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b6cff'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='18' font-weight='900' fill='%23fff' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Progressive enhancement: content stays visible if app.js fails to load or throws.
+  document.documentElement.classList.add("js");
+  window.addEventListener("error", function () {
+    document.documentElement.classList.remove("js");
+  }, true);
+</script>
+</head>
+<body>
+
+<!-- ======================= ICONS ======================= -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-10.5"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3M12 14.8v2"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><g fill="currentColor"><path d="M13.4 2 4.8 13.6h5.5L8.8 22l9.9-12.2h-5.8z"/></g></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></g></symbol>
+  <symbol id="i-crosshair" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></g></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3.3 7.2 8.7 5 8.7-5M12 22V12"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><path d="M15.5 5a3.4 3.4 0 0 1 0 6M18 20c-.3-2.4-1.3-4.2-2.8-5.2"/></g></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 5l-3 14"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 19a4.5 4.5 0 1 1 .7-8.95A6 6 0 0 1 18.8 12 3.5 3.5 0 0 1 18 19z"/></g></symbol>
+  <symbol id="i-market" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.2 11H5.2zM3 9l2-5h14l2 5"/><path d="M9 13h6"/></g></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v12M3 12h18v9H3zM3 8.5h18V12H3zM12 8.5S7.5 9 6.5 6.8A2.6 2.6 0 0 1 9.2 3c1.5.4 2.8 2.4 2.8 5.5 0-3.1 1.3-5.1 2.8-5.5a2.6 2.6 0 0 1 2.7 3.8C16.5 9 12 8.5 12 8.5z"/></g></symbol>
+  <symbol id="i-life" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14L17 12h4"/></g></symbol>
+  <symbol id="i-dev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v5a4 4 0 0 0 4 4h5"/></g></symbol>
+  <symbol id="i-discord" viewBox="0 0 24 24"><g fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.6a18 18 0 0 1 4.3 1.4 15.3 15.3 0 0 0-14.8 0A18 18 0 0 1 8.9 3.6L8.6 3a19.8 19.8 0 0 0-4.9 1.5C.5 9 -.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l.8-1.3c-.4-.2-.8-.4-1.2-.6l.3-.2a14.2 14.2 0 0 0 12 0l.3.2-1.2.6.8 1.3a19.9 19.9 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4 0-1.4 1-2.5 2.2-2.5s2.2 1.1 2.2 2.5c0 1.3-1 2.4-2.2 2.4zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4 0-1.4 1-2.5 2.2-2.5s2.2 1.1 2.2 2.5c0 1.3-1 2.4-2.2 2.4z"/></g></symbol>
+  <symbol id="i-telegram" viewBox="0 0 24 24"><g fill="currentColor"><path d="M22.3 3.3 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l5 1.6 1.9 5.9c.2.7.1 1 .8 1 .5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.5.2 1.8-.8l3.2-15.3c.3-1.3-.5-1.9-1.5-1.3zM7.9 13.3l11.5-7.2c.6-.4 1.1-.2.7.2l-9.8 8.8-.4 3-1.6-4.8z"/></g></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.4"/><path d="M2.5 9.5h19M6 15h4.5"/></g></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><g fill="currentColor"><path d="m12 2.8 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.7l-5.8 3 1.1-6.5L2.6 9.6l6.5-.9z"/></g></symbol>
+  <symbol id="i-bitcoin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 7.5h4.2a2.7 2.7 0 0 1 0 5.4H9zm0 5.4h4.8a2.8 2.8 0 0 1 0 5.6H9zM9 7.5V5M11.5 7.5V5M9 18.5V21M11.5 18.5V21"/></g></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></g></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M6 10l6-6 6 6"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7 10l5 5 5-5M4 19h16"/></g></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v4M12 16.5v.2"/></g></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6v.2"/></g></symbol>
+</svg>
+
+<div class="bg-aura" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<canvas id="stars-canvas" aria-hidden="true"></canvas>
+<div class="bg-noise" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<header class="site-head" id="siteHead">
+  <div class="container head-row">
+    <a class="logo" href="#top" aria-label="Dash.xyz">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span>Dash<em>.xyz</em></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+      <a class="nav-link" href="#features" data-i18n="nav.features">Функции</a>
+      <a class="nav-link" href="#addons" data-i18n="nav.addons">Дополнения</a>
+      <a class="nav-link" href="#pricing" data-i18n="nav.pricing">Прайс</a>
+      <a class="nav-link" href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a class="nav-link" href="#contacts" data-i18n="nav.contacts">Контакты</a>
+      <div class="nav-mobile">
+        <button class="btn btn-ghost btn-sm" type="button" data-login><span data-i18n="nav.login">Войти</span></button>
+        <button class="btn btn-primary btn-sm" type="button" data-buy><span data-i18n="nav.buy">Купить</span></button>
+      </div>
+    </nav>
+
+    <div class="head-tools">
+      <div class="lang" role="group" aria-label="Язык">
+        <button type="button" data-lang="ru" class="is-current">RU</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+
+      <div class="currency" id="currencyBox">
+        <button class="currency-btn" type="button" id="currencyBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="cur-flag" id="curFlag">🇷🇺</span>
+          <span class="cur-code" id="curCode">RUB</span>
+          <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+        <div class="currency-menu" id="currencyMenu" role="menu">
+          <button class="currency-item is-current" data-cur="ru" type="button" role="menuitem"><span class="cur-flag">🇷🇺</span><span class="cur-name">Россия</span><span class="cur-code">RUB</span></button>
+          <button class="currency-item" data-cur="ua" type="button" role="menuitem"><span class="cur-flag">🇺🇦</span><span class="cur-name">Україна</span><span class="cur-code">UAH</span></button>
+          <button class="currency-item" data-cur="kz" type="button" role="menuitem"><span class="cur-flag">🇰🇿</span><span class="cur-name">Казахстан</span><span class="cur-code">KZT</span></button>
+          <button class="currency-item" data-cur="us" type="button" role="menuitem"><span class="cur-flag">🇺🇸</span><span class="cur-name">United States</span><span class="cur-code">USD</span></button>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost btn-sm" type="button" id="registerBtn" data-auth="register" data-i18n="nav.register">Регистрация</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="loginBtn" data-i18n="nav.login">Войти</button>
+      <button class="btn btn-primary btn-sm" type="button" data-buy>
+        <svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>
+        <span data-i18n="nav.buy">Купить</span>
+      </button>
+      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="top">
+
+  <!-- ======================= HERO ======================= -->
+  <section class="hero">
+    <div class="hero-panel">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="hero-badge"><i></i><span data-i18n="hero.badge">Мгновенная выдача · Ключ на почту</span></span>
+          <div class="hero-kicker" data-i18n="hero.kicker">Dash.xyz · Private External</div>
+          <h1>
+            <span data-i18n="hero.t1">Премиум-софт</span><br>
+            <span data-i18n="hero.t2">для </span><span class="grad" data-i18n="hero.t3">Rust без границ</span>
+          </h1>
+          <p class="hero-sub" data-i18n="hero.sub">Полный обход девблогов, встроенный HWID-спуфер и поддержка 24/7. Оплатите — лицензия и лоадер появятся в личном кабинете за пару минут.</p>
+
+          <div class="hero-pills">
+            <span class="hero-pill"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span data-i18n="hero.pill1">Выдача за 2 минуты</span></span>
+            <span class="hero-pill"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="hero.pill2">Безопасная оплата</span></span>
+            <span class="hero-pill"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="hero.pill3">Windows 10 / 11</span></span>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" type="button" data-buy>
+              <span data-i18n="hero.cta1">Получить доступ</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+            <a class="btn btn-ghost btn-lg" href="#features">
+              <span data-i18n="hero.cta2">Смотреть функции</span>
+              <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- interactive software menu (demo) -->
+        <div class="hero-gui" id="guiStage">
+          <div class="gui" id="gui">
+            <div class="gui-titlebar">
+              <div class="gui-brand">Dash<span>.xyz</span> <b>PRO</b></div>
+              <div class="gui-dots">
+                <span class="gui-dot-status" aria-hidden="true"></span>
+                <span class="gui-dot-dim" aria-hidden="true"></span>
+                <button class="gui-dot-btn" type="button" id="guiClose" aria-label="Закрыть меню" data-i18n-aria="gui.close"><span aria-hidden="true">×</span></button>
+              </div>
+            </div>
+
+            <div class="gui-tabs" role="tablist" aria-label="Меню софта">
+              <button class="gui-tab is-active" type="button" role="tab" aria-selected="true" data-gui-tab="aim">Aimbot</button>
+              <button class="gui-tab" type="button" role="tab" aria-selected="false" data-gui-tab="esp">ESP</button>
+              <button class="gui-tab" type="button" role="tab" aria-selected="false" data-gui-tab="misc">Misc</button>
+              <button class="gui-tab" type="button" role="tab" aria-selected="false" data-gui-tab="cfg">Config</button>
+              <button class="gui-tab" type="button" role="tab" aria-selected="false" data-gui-tab="lua">Scripts</button>
+            </div>
+
+            <div class="gui-body">
+              <div class="gui-pane is-active" data-gui-pane="aim">
+                <div class="gui-group">
+                  <h4>Legitbot</h4>
+                  <div class="gui-row">
+                    <button class="gui-toggle is-on" type="button" data-gui-toggle="Silent aim"><span class="gui-box"></span><span>Silent aim</span></button>
+                    <button class="gui-keybind" type="button" data-gui-bind="M5">[M5]</button>
+                  </div>
+                  <div class="gui-row">
+                    <button class="gui-toggle is-on" type="button" data-gui-toggle="Legit aim"><span class="gui-box"></span><span>Legit aim</span></button>
+                    <button class="gui-keybind" type="button" data-gui-bind="M4">[M4]</button>
+                  </div>
+                  <label class="gui-select"><span>Smooth type</span>
+                    <select data-gui-select="Smooth type">
+                      <option>Classic</option><option>Linear</option><option>Bezier</option>
+                    </select>
+                  </label>
+                  <label class="gui-slider">
+                    <span class="gui-slider-top"><span>Smoothing</span><b>22</b></span>
+                    <input type="range" min="1" max="100" value="22" data-gui-slider="Smoothing" data-unit="">
+                  </label>
+                  <label class="gui-slider">
+                    <span class="gui-slider-top"><span>FOV (deg)</span><b>55°</b></span>
+                    <input type="range" min="5" max="180" value="55" data-gui-slider="FOV" data-unit="°">
+                  </label>
+                </div>
+                <div class="gui-group">
+                  <h4>Weapon control</h4>
+                  <div class="gui-row">
+                    <button class="gui-toggle is-on" type="button" data-gui-toggle="No recoil"><span class="gui-box"></span><span>No recoil</span></button>
+                  </div>
+                  <div class="gui-row">
+                    <button class="gui-toggle is-on" type="button" data-gui-toggle="No spread"><span class="gui-box"></span><span>No spread</span></button>
+                  </div>
+                  <div class="gui-row">
+                    <button class="gui-toggle" type="button" data-gui-toggle="Auto fire"><span class="gui-box"></span><span>Auto fire</span></button>
+                    <button class="gui-keybind" type="button" data-gui-bind="V">[V]</button>
+                  </div>
+                  <label class="gui-slider">
+                    <span class="gui-slider-top"><span>Bullet speed</span><b>620 m/s</b></span>
+                    <input type="range" min="50" max="1000" value="620" data-gui-slider="Bullet speed" data-unit=" m/s">
+                  </label>
+                </div>
+              </div>
+
+              <div class="gui-pane" data-gui-pane="esp">
+                <div class="gui-group">
+                  <h4>Players</h4>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="Player ESP"><span class="gui-box"></span><span>Player ESP</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="Bounding box"><span class="gui-box"></span><span>Bounding box</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="Health bar"><span class="gui-box"></span><span>Health bar</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="Skeleton"><span class="gui-box"></span><span>Skeleton bones</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="Held weapon"><span class="gui-box"></span><span>Held weapon</span></button></div>
+                  <label class="gui-slider">
+                    <span class="gui-slider-top"><span>Render distance</span><b>300 m</b></span>
+                    <input type="range" min="50" max="500" value="300" data-gui-slider="Render distance" data-unit=" m">
+                  </label>
+                </div>
+                <div class="gui-group">
+                  <h4>World &amp; loot</h4>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="Ore ESP"><span class="gui-box"></span><span>Ore ESP</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="TC ESP"><span class="gui-box"></span><span>Tool cupboard</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="Stash ESP"><span class="gui-box"></span><span>Buried stash</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="Dropped loot"><span class="gui-box"></span><span>Dropped loot</span></button></div>
+                </div>
+              </div>
+
+              <div class="gui-pane" data-gui-pane="misc">
+                <div class="gui-group">
+                  <h4>Movement</h4>
+                  <div class="gui-row">
+                    <button class="gui-toggle" type="button" data-gui-toggle="Speedhack"><span class="gui-box"></span><span>Speedhack</span></button>
+                    <button class="gui-keybind" type="button" data-gui-bind="F">[F]</button>
+                  </div>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="Spider climb"><span class="gui-box"></span><span>Spider (wall climb)</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="Infinite jump"><span class="gui-box"></span><span>Infinite jump</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="No fall damage"><span class="gui-box"></span><span>No fall damage</span></button></div>
+                </div>
+                <div class="gui-group">
+                  <h4>Exploits</h4>
+                  <div class="gui-row">
+                    <button class="gui-toggle" type="button" data-gui-toggle="Admin flag"><span class="gui-box"></span><span>Admin flag</span></button>
+                    <button class="gui-keybind" type="button" data-gui-bind="Z">[Z]</button>
+                  </div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="Instant loot"><span class="gui-box"></span><span>Instant loot</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="Fast heal"><span class="gui-box"></span><span>Fast heal</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="Streamer mode"><span class="gui-box"></span><span>Streamer mode</span></button></div>
+                </div>
+              </div>
+
+              <div class="gui-pane" data-gui-pane="cfg">
+                <div class="gui-group">
+                  <h4>Theme &amp; accent</h4>
+                  <div class="gui-presets">
+                    <button class="gui-preset is-active" type="button" style="--c:#8b6cff" data-gui-accent="#8b6cff" aria-label="Violet"></button>
+                    <button class="gui-preset" type="button" style="--c:#5d8cff" data-gui-accent="#5d8cff" aria-label="Blue"></button>
+                    <button class="gui-preset" type="button" style="--c:#3ee07f" data-gui-accent="#3ee07f" aria-label="Green"></button>
+                    <button class="gui-preset" type="button" style="--c:#ff5666" data-gui-accent="#ff5666" aria-label="Red"></button>
+                    <button class="gui-preset" type="button" style="--c:#ffb13d" data-gui-accent="#ffb13d" aria-label="Amber"></button>
+                    <button class="gui-preset" type="button" style="--c:#e8e8ee" data-gui-accent="#e8e8ee" aria-label="Monochrome"></button>
+                  </div>
+                  <p class="gui-note">Accent перекрашивает меню и интерфейс сайта.</p>
+                </div>
+                <div class="gui-group">
+                  <h4>Configurations</h4>
+                  <label class="gui-select"><span>Config</span>
+                    <select data-gui-select="Config">
+                      <option>Legit_Main.cfg</option><option>Rage_HVH.cfg</option><option>Semi_Legit.cfg</option>
+                    </select>
+                  </label>
+                  <div class="gui-btn-row">
+                    <button class="gui-btn" type="button" data-gui-action="Config loaded">Load</button>
+                    <button class="gui-btn is-ghost" type="button" data-gui-action="Config saved">Save</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gui-pane" data-gui-pane="lua">
+                <div class="gui-group">
+                  <h4>Loaded scripts</h4>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="bullet_tracer.lua"><span class="gui-box"></span><span>bullet_tracer.lua</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle is-on" type="button" data-gui-toggle="indicator_arrows.lua"><span class="gui-box"></span><span>indicator_arrows.lua</span></button></div>
+                  <div class="gui-row"><button class="gui-toggle" type="button" data-gui-toggle="custom_hitsound.lua"><span class="gui-box"></span><span>custom_hitsound.lua</span></button></div>
+                </div>
+                <div class="gui-group">
+                  <h4>Lua console</h4>
+                  <textarea class="gui-textarea" id="guiLua" spellcheck="false">client.on("paint", function()
+  render.text(12, 12, "Dash active")
+end)</textarea>
+                  <div class="gui-btn-row">
+                    <button class="gui-btn" type="button" id="guiExec">Execute script</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gui-foot" aria-live="polite">
+              <span class="dot"></span><span id="guiStatus">[ready] config loaded</span><span class="gui-key" data-i18n-aria="gui.hint" aria-label="INS — свернуть или открыть меню">INS</span>
+            </div>
+          </div>
+          <button class="gui-launcher" type="button" id="guiLauncher" aria-controls="gui" aria-expanded="true">
+            <span class="gl-icon" aria-hidden="true">D</span>
+            <span class="gl-copy">
+              <b>Dash.xyz <i>PRO</i></b>
+              <small data-i18n="gui.reopen">Открыть меню</small>
+            </span>
+            <span class="gl-key" aria-hidden="true">INS</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num" data-count="380">380<b>+</b></div><div class="lbl" data-i18n="stat.func">функций</div></div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat"><div class="num" data-count="15">15</div><div class="lbl" data-i18n="stat.dev">девблогов</div></div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat"><div class="num">0</div><div class="lbl" data-i18n="stat.det">детектов</div></div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat"><div class="num" data-count="200">200<b>+</b></div><div class="lbl" data-i18n="stat.bypass">обходов</div></div>
+      </div>
+    </div>
+    <a class="scroll-hint" href="#picker" aria-label="Прокрутить вниз"><span class="mouse"></span></a>
+  </section>
+
+  <!-- ======================= PRODUCT PICKER ======================= -->
+  <section class="picker reveal" id="picker">
+    <div class="picker-inner">
+      <div class="picker-label" data-i18n="pick.label">Выберите продукт</div>
+      <div class="product-grid">
+        <button class="product is-active" type="button" data-product="full">
+          <span class="tag">PRO</span>
+          <div class="p-icon">M</div>
+          <h3>Dash.xyz PRO</h3>
+          <div class="p-sub" data-i18n="pick.fullSub">Полная версия</div>
+          <div class="p-desc" data-i18n="pick.fullDesc">Все модули, все девблоги, HWID-спуфер и приоритетная поддержка.</div>
+          <div class="p-limits">
+            <span class="chip ok">✓ 196–308</span>
+            <span class="chip ok">✓ HWID</span>
+            <span class="chip ok">✓ Support</span>
+          </div>
+        </button>
+        <button class="product lite" type="button" data-product="lite">
+          <span class="tag">LITE</span>
+          <div class="p-icon">L</div>
+          <h3>Dash.xyz Lite</h3>
+          <div class="p-sub" data-i18n="pick.liteSub">Упрощённая версия</div>
+          <div class="p-desc" data-i18n="pick.liteDesc">Базовый набор функций по сниженной цене — на 30% дешевле PRO.</div>
+          <div class="p-limits">
+            <span class="chip">✕ 5 серверов</span>
+            <span class="chip">✕ без HWID</span>
+            <span class="chip">✕ без поддержки</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="lite-note" id="liteNote">
+        <h4><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="lite.title">Ограничения Lite-версии</span></h4>
+        <ul>
+          <li data-i18n-html="lite.1">Только серверы <b>OldRust, MyRust, MagixRust, SunfireRust, CompanyRust</b>.</li>
+          <li data-i18n-html="lite.2">Встроенный HWID-спуфер <b>отсутствует</b> — обход железных банов недоступен.</li>
+          <li data-i18n="lite.3">Техническая поддержка по Lite не оказывается.</li>
+          <li data-i18n="lite.4">Нет автообновлений под новые девблоги.</li>
+          <li class="ok" data-i18n="lite.5">Отлично подходит для знакомства с софтом и указанных серверов.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FEATURES ======================= -->
+  <section class="section" id="features">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="feat.label">Rust External</div>
+      <h2 class="section-title"><span data-i18n="feat.t1">Полный </span><span class="grad" data-i18n="feat.t2">комплект</span></h2>
+      <p class="section-sub" data-i18n="feat.sub">Каждый модуль настраивается отдельно — соберите конфиг под свой стиль игры за пару минут.</p>
+    </div>
+
+    <div class="security reveal">
+      <div class="security-icon"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></div>
+      <h3 data-i18n="sec.title">Обход античитов всех актуальных девблогов.</h3>
+      <p data-i18n="sec.sub">Ежедневные обновления после выхода патчей. HWID-спуфер и очистка трейсов уже встроены.</p>
+      <div class="tags">
+        <span>Yrs196</span><span>Yrs217</span><span>Yrs308</span><span>OldRust</span>
+        <span>MyRust</span><span>MagixRust</span><span>SunfireRust</span><span>VeilRust</span>
+        <span>CompanyRust</span><span>DreamRust</span><span>NegaRust</span><span>WoohRust</span>
+        <span>HiRust</span><span>ShockRust</span><span>BummerRust</span><span>SummerRust</span>
+        <span>SnowRust</span><span class="hot">HWID Bypass</span><span class="hot">Trace Cleaner</span>
+      </div>
+    </div>
+
+    <div class="marquee reveal">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <div class="features-grid" id="featuresGrid">
+      <article class="feature reveal">
+        <span class="fc-lock">LITE ✕</span>
+        <div class="feature-head">
+          <div class="f-icon"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></div>
+          <div><h3>VISUALS</h3><small data-i18n="feat.visualsSub">Визуализация</small></div>
+        </div>
+        <ul>
+          <li>Player Box (Full / Corner)</li>
+          <li>Player Name &amp; Skeleton</li>
+          <li>Health Bar &amp; Health Number</li>
+          <li>Distance &amp; Direction</li>
+          <li>Weapon / Held Item ESP</li>
+          <li>Sleeper &amp; Bot ESP</li>
+          <li>Off-Screen Arrows</li>
+          <li>Prefab &amp; Dropped Items ESP</li>
+          <li>Corpses &amp; Bags ESP</li>
+          <li>Player Hotbar ESP</li>
+          <li>Chams on Players</li>
+          <li>Inventory Viewer</li>
+          <li class="only-full">2D Radar (Full)</li>
+          <li class="only-full">Ore &amp; Hemp ESP</li>
+          <li class="only-full">Stash &amp; Crate ESP</li>
+          <li class="only-full">Screenshot Detector</li>
+          <li>HUD — Full Customization</li>
+          <li>Safe Mode &amp; Streamer Mode</li>
+        </ul>
+      </article>
+
+      <article class="feature reveal reveal-delay-1">
+        <span class="fc-lock">LITE ✕</span>
+        <div class="feature-head">
+          <div class="f-icon"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></div>
+          <div><h3>AIM</h3><small data-i18n="feat.aimSub">Прицеливание</small></div>
+        </div>
+        <ul>
+          <li>Legit Aim</li>
+          <li>Silent Aim</li>
+          <li>Silent Legit Mode</li>
+          <li>Dynamic Smooth by Movement</li>
+          <li>FOV Circle (Rainbow)</li>
+          <li>Visibility Check</li>
+          <li>Target Bone (All)</li>
+          <li>Smoothness Control</li>
+          <li>Distance Limit</li>
+          <li>Target Random</li>
+          <li>No Aim Teammates</li>
+          <li>Aim at Sleepers / Bots</li>
+          <li>Aim at Wounded</li>
+          <li class="only-full">Auto Kill</li>
+          <li class="only-full">Anti-Aim</li>
+          <li class="only-full">Shoot Through Walls</li>
+          <li class="only-full">Recharge Timer</li>
+          <li>Arkan Undetect</li>
+        </ul>
+      </article>
+
+      <article class="feature reveal reveal-delay-2">
+        <span class="fc-lock">LITE ✕</span>
+        <div class="feature-head">
+          <div class="f-icon"><svg class="ic" aria-hidden="true"><use href="#i-crosshair"/></svg></div>
+          <div><h3>WEAPON</h3><small data-i18n="feat.weaponSub">Оружие</small></div>
+        </div>
+        <ul>
+          <li>No Recoil</li>
+          <li>No Spread</li>
+          <li>No Sway</li>
+          <li>Fire Rate Control</li>
+          <li>Bullet Speed Control</li>
+          <li>Auto Fire Rapid</li>
+          <li>No Lower</li>
+          <li>Shoot While Mounted</li>
+          <li>No Bob</li>
+          <li>Magnetic Bullet</li>
+          <li>Instant Eoka</li>
+          <li>Fast Bullet</li>
+          <li>Fast Bow</li>
+          <li>Random Spread Fire</li>
+          <li class="only-full">Teleport on Bind</li>
+          <li class="only-full">No Fall Damage</li>
+          <li class="only-full">Walk on Water</li>
+          <li>Fast Loot</li>
+        </ul>
+      </article>
+
+      <article class="feature reveal reveal-delay-3">
+        <span class="fc-lock">LITE ✕</span>
+        <div class="feature-head">
+          <div class="f-icon"><svg class="ic" aria-hidden="true"><use href="#i-cube"/></svg></div>
+          <div><h3>MISC</h3><small data-i18n="feat.miscSub">Разное</small></div>
+        </div>
+        <ul>
+          <li>FOV Changer</li>
+          <li>Crosshair (9 Types)</li>
+          <li>Anti-OBS</li>
+          <li>Anti-Screenshot</li>
+          <li>Devblog Bypass</li>
+          <li>Zoom</li>
+          <li>Speedhack</li>
+          <li>Spider (Wall Climb)</li>
+          <li>Infinite / High Jump</li>
+          <li>Always Sprint</li>
+          <li>Debug Camera</li>
+          <li>Custom Time &amp; Weather</li>
+          <li>Night Brightness &amp; Fog</li>
+          <li class="only-full">HWID Spoofer</li>
+          <li class="only-full">Clean Traces</li>
+          <li class="only-full">Farm Assist</li>
+          <li>Config System</li>
+          <li>Hotkey Manager</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================= ADDONS ======================= -->
+  <section class="section" id="addons">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="addon.label">Дополнения</div>
+      <h2 class="section-title"><span data-i18n="addon.t1">Больше, чем </span><span class="grad" data-i18n="addon.t2">просто чит</span></h2>
+      <p class="section-sub" data-i18n="addon.sub">Экосистема вокруг софта: конфиги, скрипты, сообщество и быстрая поддержка.</p>
+    </div>
+    <div class="addons">
+      <div class="addon reveal">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></div>
+        <h3>External Users System</h3>
+        <p data-i18n="addon.users">Видно игроков с тем же софтом</p>
+      </div>
+      <div class="addon reveal reveal-delay-1">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></div>
+        <h3>Lua Scripts</h3>
+        <p data-i18n="addon.lua">Собственные скрипты и автоматизация</p>
+      </div>
+      <div class="addon reveal reveal-delay-2">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></div>
+        <h3>HWID Bypass</h3>
+        <p data-i18n="addon.hwid">Обход железных банов античитов</p>
+      </div>
+      <div class="addon reveal reveal-delay-3">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-dev"/></svg></div>
+        <h3>Devblog 196–308</h3>
+        <p data-i18n="addon.dev">Поддержка всех популярных девблогов</p>
+      </div>
+      <div class="addon reveal">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg></div>
+        <h3 data-i18n="addon.cloudT">Облачные конфиги</h3>
+        <p data-i18n="addon.cloudD">Синхронизация настроек между ПК</p>
+      </div>
+      <div class="addon reveal reveal-delay-1">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-market"/></svg></div>
+        <h3 data-i18n="addon.marketT">Маркетплейс</h3>
+        <p data-i18n="addon.marketD">Покупка и продажа конфигов и скриптов</p>
+      </div>
+      <div class="addon reveal reveal-delay-2">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></div>
+        <h3 data-i18n="addon.caseT">Ежедневный кейс</h3>
+        <p data-i18n="addon.caseD">Бесплатные награды каждый день</p>
+      </div>
+      <div class="addon reveal reveal-delay-3">
+        <div class="addon-icon"><svg class="ic" aria-hidden="true"><use href="#i-life"/></svg></div>
+        <h3 data-i18n="addon.supportT">Быстрая поддержка</h3>
+        <p data-i18n="addon.supportD">Помощь в решении проблем 24/7</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= PRICING ======================= -->
+  <section class="section" id="pricing">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="price.label">Тарифы</div>
+      <h2 class="section-title"><span data-i18n="price.t1">Выбери свой </span><span class="grad" data-i18n="price.t2">доступ</span></h2>
+      <p class="section-sub" data-i18n="price.sub">Один платёж — никаких скрытых списаний. Lite дешевле на 30%.</p>
+    </div>
+    <div class="price-tabs reveal">
+      <button class="price-tab is-active" type="button" data-price-product="full" data-i18n="price.tabFull">Dash PRO</button>
+      <button class="price-tab" type="button" data-price-product="lite" data-i18n="price.tabLite">Dash Lite</button>
+    </div>
+    <div class="prices" id="prices"></div>
+  </section>
+
+  <!-- ======================= STEPS ======================= -->
+  <section class="section" id="start">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="step.label">Старт</div>
+      <h2 class="section-title"><span class="grad" data-i18n="step.t">Начать за 3 шага</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">01</div><h3 data-i18n="step1.t">Оплата</h3><p data-i18n="step1.d">Выберите тариф и удобный способ: СБП, Т-Банк, крипта или Discord. Промокод даёт скидку на заказ.</p></div>
+      <div class="step reveal reveal-delay-1"><div class="n">02</div><h3 data-i18n="step2.t">Выдача доступа</h3><p data-i18n="step2.d">Ключ и инструкция приходят на почту за пару минут. Лоадер скачивается в один клик — установка без танцев с бубном.</p></div>
+      <div class="step reveal reveal-delay-2"><div class="n">03</div><h3 data-i18n="step3.t">Игра</h3><p data-i18n="step3.d">Запускаете игру, вводите ключ и настраиваете конфиг. Облачные конфиги перенесут настройки на любое устройство.</p></div>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="section" id="faq">
+    <div class="section-head reveal">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title"><span class="grad" data-i18n="faq.title">Частые вопросы</span></h2>
+    </div>
+    <div class="faq reveal">
+      <div class="faq-item"><button class="faq-q" type="button"><span data-i18n="faq1.q">На каких серверах работает софт?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq1.a">PRO: девблоги 196–308 и SnowRust. Lite: только OldRust, MyRust, MagixRust, SunfireRust и CompanyRust. Остальные серверы в Lite не поддерживаются.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span data-i18n="faq2.q">Что делать, если софт не запускается?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq2.a">Напишите в Discord megabro69 — для PRO поддержка работает 24/7. Для Lite техподдержка не предоставляется: используйте инструкцию из выдачи.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span data-i18n="faq3.q">Можно ли перенести подписку на другой ПК?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq3.a">Да, в PRO. HWID-спуфер и сброс привязки доступны по запросу в поддержке. В Lite HWID-спуфера нет.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span data-i18n="faq4.q">Есть ли пробный период?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq4.a">Тариф на 1 день стоит 99 ₽ — этого достаточно, чтобы всё проверить. Lite на день ещё дешевле, но с ограничениями по серверам.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span data-i18n="faq5.q">Как быстро выходят обновления?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq5.a">PRO обновляется в течение 24 часов после выхода патча игры — бесплатно и автоматически. Lite не получает автообновлений под новые девблоги.</p></div></div>
+      <div class="faq-item"><button class="faq-q" type="button"><span data-i18n="faq6.q">Чем Lite отличается от PRO?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq6.a">Lite: пять серверов, без HWID-спуфера, без поддержки и автообновлений, урезанный набор визуалов. Дешевле на 30%.</p></div></div>
+    </div>
+  </section>
+
+  <div class="cta reveal">
+    <h2 data-i18n="cta.title">Готов начать?</h2>
+    <p data-i18n="cta.sub">Присоединяйтесь к сообществу Dash.xyz и получите полный контроль над игрой.</p>
+    <button class="btn btn-primary btn-lg" type="button" data-buy>
+      <span data-i18n="cta.btn">Приобрести доступ</span>
+      <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+    </button>
+  </div>
+
+  <!-- ======================= CONTACTS ======================= -->
+  <section class="section" id="contacts">
+    <div class="section-head reveal">
+      <div class="section-label" data-i18n="contact.label">Связь</div>
+      <h2 class="section-title"><span class="grad" data-i18n="contact.title">Поддержка</span></h2>
+    </div>
+    <div class="contacts">
+      <a class="contact reveal" href="#" data-copy="megabro69">
+        <div class="contact-icon" style="color:#5865f2"><svg class="ic" aria-hidden="true"><use href="#i-discord"/></svg></div>
+        <div><div class="lbl">Discord</div><div class="val">megabro69</div></div>
+      </a>
+      <a class="contact reveal reveal-delay-1" href="#pricing">
+        <div class="contact-icon" style="color:var(--accent)"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg></div>
+        <div><div class="lbl" data-i18n="contact.payT">Оплата</div><div class="val" data-i18n="contact.payV">СБП · Т-Банк · Крипта</div></div>
+      </a>
+      <a class="contact reveal reveal-delay-2" href="#" data-copy="@megabro69">
+        <div class="contact-icon" style="color:#29a9eb"><svg class="ic" aria-hidden="true"><use href="#i-telegram"/></svg></div>
+        <div><div class="lbl">Telegram</div><div class="val">@megabro69</div></div>
+      </a>
+    </div>
+    <p class="contact-note" data-i18n="contact.note">Техподдержка только для PRO. Lite — без поддержки.</p>
+  </section>
+
+  <footer class="footer">
+    <span data-i18n="footer.copy">© 2026 Dash.xyz. Все права защищены.</span>
+    <div class="footer-links">
+      <a href="#pricing" data-i18n="footer.pay">Оплата</a>
+      <a href="#" data-open="terms" data-i18n="footer.policy">Политика</a>
+      <a href="#top" data-i18n="footer.top">Наверх</a>
+    </div>
+  </footer>
+</main>
+
+<button class="to-top" id="toTop" type="button" aria-label="Наверх"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+
+<!-- ======================= REGISTER MODAL ======================= -->
+<div class="modal" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+  <div class="modal-box">
+    <div class="modal-icon">M</div>
+    <h2 id="regTitle" data-i18n="reg.title">Создание аккаунта</h2>
+    <p class="modal-sub" data-i18n="reg.sub">Введите данные для регистрации</p>
+    <form id="registerForm" novalidate>
+      <div class="field"><label for="regUser" data-i18n="reg.user">Имя пользователя</label><input id="regUser" name="user" type="text" autocomplete="username" placeholder="Ваш ник" minlength="2" required></div>
+      <div class="field"><label for="regPass" data-i18n="reg.pass">Пароль</label><input id="regPass" name="pass" type="password" autocomplete="new-password" placeholder="Минимум 6 символов" minlength="6" required></div>
+      <button class="btn btn-primary" type="submit" data-i18n="reg.submit">Зарегистрироваться</button>
+      <button class="btn btn-cancel" type="button" data-close="registerModal" data-i18n="reg.cancel">Отмена</button>
+    </form>
+    <p class="modal-tip" data-i18n="reg.tip">Демо-аккаунт хранится локально в браузере. Подключите свой backend для реальной авторизации.</p>
+  </div>
+</div>
+
+<!-- ======================= BUY MODAL ======================= -->
+<div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+  <div class="modal-box buy-box">
+    <div class="modal-icon"><svg class="ic" aria-hidden="true" style="width:24px;height:24px"><use href="#i-bolt"/></svg></div>
+    <h2 id="buyTitle" data-i18n="buy.title">Оформление покупки</h2>
+    <p class="buy-product" id="buyProduct">Dash.xyz PRO</p>
+    <p class="buy-line"><span id="buyPlan">30 дней</span> — <b id="buyPrice">549 ₽</b> <s id="buyPriceOld" hidden></s></p>
+    <div class="buy-lite" id="buyLite" data-i18n="buy.lite">Lite: только OldRust, MyRust, MagixRust, SunfireRust, CompanyRust, без HWID-спуфера и без поддержки.</div>
+
+    <div class="pay-grid">
+      <button class="pay-card discord" type="button" data-copy="megabro69" data-pay>
+        <span class="pay-ic"><svg class="ic" style="width:26px;height:26px"><use href="#i-discord"/></svg></span>
+        <b>Discord</b><small data-i18n="buy.copyNick">Скопировать ник</small>
+      </button>
+      <button class="pay-card crypto" type="button" data-open="crypto">
+        <span class="pay-ic"><svg class="ic" style="width:26px;height:26px"><use href="#i-bitcoin"/></svg></span>
+        <b data-i18n="buy.cryptoTitle">Крипта</b><small data-i18n="buy.crypto">BTC / USDT / ETH</small>
+      </button>
+      <button class="pay-card sbp" type="button" data-pay-details="sbp">
+        <span class="pay-ic"><svg class="ic" style="width:26px;height:26px"><use href="#i-bolt"/></svg></span>
+        <b data-i18n="buy.sbp">СБП</b><small data-i18n="buy.sbpSub">По номеру телефона</small>
+      </button>
+      <button class="pay-card tbank" type="button" data-pay-details="tbank">
+        <span class="pay-ic"><svg class="ic" style="width:26px;height:26px"><use href="#i-card"/></svg></span>
+        <b data-i18n="buy.tbank">Т-Банк</b><small data-i18n="buy.tbankSub">Перевод на карту</small>
+      </button>
+    </div>
+
+    <button class="pay-card promo-card" type="button" id="promoToggle" aria-expanded="false" aria-controls="promoForm">
+      <span class="pay-ic">%</span>
+      <span class="promo-copy">
+        <b data-i18n="buy.promo">Промокод</b>
+        <small data-i18n="buy.promoSub">Скидка на заказ</small>
+      </span>
+      <span class="promo-chevron" aria-hidden="true">▾</span>
+    </button>
+    <form class="promo-form" id="promoForm" hidden>
+      <input id="promoInput" type="text" autocomplete="off" spellcheck="false" placeholder="DASH10">
+      <button class="btn btn-primary" type="submit" data-i18n="buy.promoApply">Применить</button>
+      <button class="promo-reset" type="button" id="promoReset" aria-label="Убрать промокод">×</button>
+    </form>
+    <p class="promo-status" id="promoStatus" aria-live="polite"></p>
+    <p class="promo-hint" id="promoHint" data-i18n="buy.promoHint" hidden>Демо-промокоды: DASH10 · START15 · PRO20</p>
+
+    <button class="buy-cancel" type="button" data-close="buyModal" data-i18n="buy.cancel">Отмена</button>
+  </div>
+</div>
+
+<!-- ======================= PAY DETAILS MODAL ======================= -->
+<div class="modal" id="payDetailsModal" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+  <div class="modal-box warn-box" style="border-color:rgba(var(--accent-rgb),.3)">
+    <div class="warn-icon" id="pdIcon">⚡</div>
+    <h2 id="pdTitle">Оплата через СБП</h2>
+    <p class="modal-sub" id="pdSub">Перевод по номеру телефона</p>
+    <div class="pay-target">
+      <span class="pt-label" id="pdLabel">Телефон</span>
+      <b class="pt-value" id="pdValue">+7 900 000-00-00</b>
+    </div>
+    <div class="warn" style="border-color:rgba(var(--accent-rgb),.25);background:rgba(var(--accent-rgb),.05)">
+      <div class="warn-title" style="color:var(--accent-2)"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="pd.warnTitle">Как оплатить</span></div>
+      <ul>
+        <li data-i18n="pd.note">Переведите точную сумму и пришлите чек в Discord — доступ выдадим вручную.</li>
+        <li data-i18n="pd.note2">В комментарии укажите свой ник и тариф.</li>
+      </ul>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" type="button" data-copy-requisite data-i18n="pd.copy">Скопировать реквизит</button>
+      <button class="btn btn-cancel" type="button" data-close="payDetailsModal" data-i18n="pd.close">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= CRYPTO MODAL ======================= -->
+<div class="modal" id="cryptoModal" role="dialog" aria-modal="true" aria-labelledby="crTitle">
+  <div class="modal-box warn-box" style="border-color:rgba(247,147,26,.35)">
+    <div class="warn-icon" style="border-color:rgba(247,147,26,.4);background:rgba(247,147,26,.1);color:var(--crypto)">₿</div>
+    <h2 id="crTitle" data-i18n="cr.title">Оплата криптовалютой</h2>
+    <p class="modal-sub" data-i18n="cr.sub">Оплата вручную через Discord</p>
+    <div class="warn" style="border-color:rgba(247,147,26,.25);background:rgba(247,147,26,.05)">
+      <div class="warn-title" style="color:var(--crypto)"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="cr.warnTitle">Как оплатить криптой</span></div>
+      <ul>
+        <li data-i18n-html="cr.1">Напишите в Discord на ник <b>megabro69</b> — обязательное условие оплаты криптой.</li>
+        <li data-i18n="cr.2">Укажите тариф, валюту (BTC / USDT / ETH и др.) и сеть.</li>
+        <li data-i18n="cr.3">Продавец пришлёт адрес кошелька и подтвердит курс.</li>
+        <li data-i18n="cr.4">Доступ выдаётся вручную после подтверждения транзакции.</li>
+      </ul>
+    </div>
+    <div class="crypto-nick"><span data-i18n="cr.nick">Ник для связи:</span> <b>megabro69</b></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" type="button" data-copy="megabro69" data-i18n="cr.copy">Скопировать ник</button>
+      <button class="btn btn-cancel" type="button" data-close="cryptoModal" data-i18n="cr.close">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ACCOUNT DRAWER ======================= -->
+<aside class="drawer" id="accountDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">Личный кабинет</h2>
+    <button class="drawer-close" type="button" id="drawerClose" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="drawer-body">
+    <!-- main -->
+    <div class="acc-view" data-acc-view="main">
+      <div class="acc-avatar-wrap">
+        <div class="acc-avatar" id="accAvatar" title="Сменить аватар">
+          <span id="accInitial">?</span>
+          <span class="edit">✎</span>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" hidden>
+      </div>
+      <div class="acc-name" id="accName">Гость</div>
+      <div class="acc-mail" id="accMail">не авторизован</div>
+      <div class="acc-stats">
+        <div class="acc-stat"><div class="v" id="accStatus">●</div><span class="k" data-i18n="acc.status">Статус</span></div>
+        <div class="acc-stat"><div class="v" id="accSub">—</div><span class="k" data-i18n="acc.sub">Подписка</span></div>
+      </div>
+
+      <div class="acc-dash">
+        <div class="acc-dash-head">
+          <span class="acc-dash-label" data-i18n="dash.license">Лицензия</span>
+          <span class="acc-dash-badge" id="accAccess">—</span>
+        </div>
+        <div class="acc-stats-small">
+          <div class="acc-stat"><div class="v" id="accSupport">—</div><span class="k" data-i18n="dash.support">Поддержка</span></div>
+          <div class="acc-stat"><div class="v" id="accReg">—</div><span class="k" data-i18n="acc.reg">Регистрация</span></div>
+        </div>
+        <div class="hwid-card">
+          <div class="hwid-top">
+            <span class="hwid-label" data-i18n="dash.hwid">HWID</span>
+            <button class="dash-mini" type="button" id="hwidCopy" data-i18n="dash.copy">Копировать</button>
+          </div>
+          <code class="hwid-value" id="accHwid">—</code>
+          <div class="hwid-foot">
+            <span class="hwid-hint" data-i18n="dash.hwidHint">Привязан к этому устройству</span>
+            <button class="dash-mini is-danger" type="button" id="hwidReset" data-i18n="dash.reset">Сбросить</button>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <button class="dash-tile" type="button" data-copy="megabro69" data-copy-toast="dash.supportCopied">
+            <span class="dash-ic discord"><svg class="ic" aria-hidden="true"><use href="#i-discord"/></svg></span>
+            <span class="dash-tile-body"><b data-i18n="dash.support">Поддержка</b><small data-i18n="dash.supportSub">Discord · 24/7</small></span>
+          </button>
+          <button class="dash-tile" type="button" id="loaderBtn">
+            <span class="dash-ic"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span>
+            <span class="dash-tile-body"><b data-i18n="dash.loader">Загрузчик</b><small data-i18n="dash.loaderSub">v3.8.1 · Windows</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="acc-divider"></div>
+      <div class="acc-menu">
+        <button class="acc-item" type="button" data-acc-view-btn="settings"><span class="aic">⚙</span><span data-i18n="acc.settings">Настройки</span><span class="arrow">→</span></button>
+        <button class="acc-item" type="button" data-acc-view-btn="subs"><span class="aic">📦</span><span data-i18n="acc.subs">Подписки</span><span class="arrow">→</span></button>
+        <button class="acc-item" type="button" id="accLogin"><span class="aic">🔑</span><span data-i18n="acc.login">Войти в аккаунт</span><span class="arrow">→</span></button>
+        <button class="acc-item is-danger" type="button" id="accLogout"><span class="aic">🚪</span><span data-i18n="acc.logout">Выйти</span><span class="arrow">→</span></button>
+      </div>
+    </div>
+
+    <!-- settings -->
+    <div class="acc-view" data-acc-view="settings" hidden>
+      <button class="acc-back" type="button" data-acc-back>← <span data-i18n="acc.back">Назад</span></button>
+      <div class="set-group">
+        <div class="set-row">
+          <span class="set-label" data-i18n="set.language">Язык</span>
+          <div class="lang acc-lang" role="group" aria-label="Язык">
+            <button type="button" data-lang="ru" class="is-current">RU</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <label class="set-label" for="setCurrency" data-i18n="set.currency">Валюта</label>
+          <select class="set-select" id="setCurrency">
+            <option value="ru">RUB ₽</option>
+            <option value="ua">UAH ₴</option>
+            <option value="kz">KZT ₸</option>
+            <option value="us">USD $</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <span class="set-label" data-i18n="set.notify">Уведомления о патчах</span>
+          <button class="switch is-on" type="button" data-setting="patchAlerts" aria-pressed="true"><span></span></button>
+        </div>
+        <div class="set-row">
+          <span class="set-label" data-i18n="set.hideStatus">Скрывать почту</span>
+          <button class="switch" type="button" data-setting="hideMail" aria-pressed="false"><span></span></button>
+        </div>
+        <div class="set-row">
+          <span class="set-label" data-i18n="set.avatar">Аватар</span>
+          <button class="set-link" type="button" id="setAvatarBtn" data-i18n="set.change">Сменить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- subscriptions -->
+    <div class="acc-view" data-acc-view="subs" hidden>
+      <button class="acc-back" type="button" data-acc-back>← <span data-i18n="acc.back">Назад</span></button>
+      <div id="subCard"></div>
+      <div class="sub-actions">
+        <button class="btn btn-primary" type="button" id="subChoose" data-i18n="sub.choose">Выбрать тариф</button>
+        <button class="btn btn-ghost" type="button" id="subExtend" data-i18n="sub.extend" hidden>Продлить</button>
+      </div>
+      <div class="acc-divider"></div>
+      <h4 class="set-subtitle" data-i18n="sub.key">Ключ активации</h4>
+      <form class="key-form" id="keyForm">
+        <input id="keyInput" type="text" autocomplete="off" spellcheck="false" placeholder="DASH30">
+        <button class="btn btn-primary" type="submit" data-i18n="sub.activate">Активировать</button>
+      </form>
+      <p class="acc-hint" data-i18n="sub.keyHint">Демо-ключи: DASH1, DASH7, DASH30, DASH90, DASHLIFE</p>
+      <h4 class="set-subtitle" data-i18n="sub.history">История активаций</h4>
+      <ul class="sub-history" id="subHistory"></ul>
+    </div>
+  </div>
+  <div class="acc-foot">Dash.xyz · 2026</div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-ic">✓</span><span id="toastText">Готово</span></div>
+
+<!-- ======================= TERMS MODAL ======================= -->
+<div class="modal" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal-box warn-box" style="border-color:rgba(93,120,255,.3)">
+    <div class="modal-icon"><svg class="ic" aria-hidden="true" style="width:23px;height:23px"><use href="#i-shield"/></svg></div>
+    <h2 id="termsTitle" data-i18n="terms.title">Политика и правила</h2>
+    <p class="modal-sub" data-i18n="terms.sub">Коротко о главном</p>
+    <div class="warn" style="border-color:rgba(93,120,255,.25);background:rgba(93,120,255,.05)">
+      <ul>
+        <li data-i18n="terms.1">Цифровые лицензии возврату не подлежат после выдачи ключа.</li>
+        <li data-i18n="terms.2">Запрещено перепродавать, передавать и распространять ключи и лоадер.</li>
+        <li data-i18n="terms.3">Софт предоставляется «как есть»; используйте его на свой страх и риск.</li>
+        <li data-i18n="terms.4">Персональные данные не собираются: демо хранит аккаунт только в вашем браузере.</li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" type="button" data-close="termsModal" data-i18n="terms.ok">Понятно</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
